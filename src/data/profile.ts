@@ -23,9 +23,9 @@ export const profile = {
   // Note: CV page 2 lists Rasipuram for one institutional reference; per portfolio decision,
   // Namakkal District is used here and exact CV district labels are preserved in the timeline.
   location: 'Namakkal District, Tamil Nadu, India',
-  portraitUrl: '/Daisy.png',
+  portraitUrl: `${import.meta.env.BASE_URL}Daisy.png`,
   portraitAlt: 'Portrait of Dr. J. Josephine Daisy, Principal of Loyola College of Arts and Science, Mettala',
-  cvUrl: '/Dr_J_Josephine_Daisy_CV_Updated.pdf',
+  cvUrl: `${import.meta.env.BASE_URL}Dr_J_Josephine_Daisy_CV_Updated.pdf`,
   summarySegments: [
     { text: 'Dr. J. Josephine Daisy is an accomplished academic leader with ' },
     { text: '25 years of experience in higher education', highlight: true },

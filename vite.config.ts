@@ -19,6 +19,6 @@ function copy404Plugin() {
 }
 
 export default defineConfig({
-  base: '/',
+  base: '/DR.JD-PORTFOLIO/',
   plugins: [react(), tailwindcss(), copy404Plugin()],
 });

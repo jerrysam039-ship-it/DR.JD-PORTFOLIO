@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jerrysam039-ship-it.github.io/sitemap.xml
+Sitemap: https://jerrysam039-ship-it.github.io/DR.JD-PORTFOLIO/sitemap.xml
