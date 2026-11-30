@@ -1,0 +1,60 @@
+import { Award, BookOpen, Compass, HeartHandshake, Sparkles } from 'lucide-react';
+import { profile } from '../../data/profile';
+import { MagneticPill } from '../ui/MagneticPill';
+import { RevealBlock } from '../ui/RevealBlock';
+import { SectionHeader } from '../ui/SectionHeader';
+
+const attributeIcons = [BookOpen, Compass, Award, Sparkles, HeartHandshake];
+
+export function SpecializationsSection() {
+  return (
+    <section
+      id="specializations"
+      className="bg-dot-grid-maroon bg-[#5E1A2A] py-20 text-[#FBF7F0] md:py-24"
+    >
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <SectionHeader
+          eyebrow="FIELDS OF SPECIALIZATION"
+          title="Domains of Inquiry & Practice"
+          theme="dark"
+        />
+
+        {/* Specialization Pills with desktop magnetic pull */}
+        <div className="flex flex-wrap gap-3.5">
+          {profile.specializations.map((spec, idx) => (
+            <RevealBlock key={spec} delayMs={idx * 80}>
+              <MagneticPill>
+                <span className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#C9A24A]/60 bg-[#3A0F19]/85 px-5 py-2.5 text-sm font-medium text-[#FBF7F0] shadow-sm transition-colors hover:border-[#E6C67A]">
+                  <span className="diamond-bullet" aria-hidden="true" />
+                  <span>{spec}</span>
+                </span>
+              </MagneticPill>
+            </RevealBlock>
+          ))}
+        </div>
+
+        {/* Core Attributes */}
+        <div className="mt-16">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E6C67A]">
+            Core Academic Attributes
+          </h3>
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {profile.coreAttributes.map((attr, idx) => {
+              const Icon = attributeIcons[idx % attributeIcons.length];
+              return (
+                <RevealBlock key={attr} delayMs={idx * 80} className="h-full">
+                  <div className="flex h-full items-start gap-3.5 rounded-lg border border-[#C9A24A]/30 bg-[#3A0F19]/65 p-5">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C9A24A]/45 bg-[#5E1A2A] text-[#E6C67A]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#FBF7F0]/90">{attr}</p>
+                  </div>
+                </RevealBlock>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "./print.css";
+
+@theme {
+  --color-maroon: #5E1A2A;
+  --color-maroon-dark: #3A0F19;
+  --color-gold: #C9A24A;
+  --color-gold-light: #E6C67A;
+  --color-gold-text-on-cream: #7A5812;
+  --color-cream: #FBF7F0;
+  --color-cream-muted: #F3ECE0;
+  --color-ink: #1F1A1B;
+  --color-ink-muted: #52484A;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-maroon-dark);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Accessible gold focus ring with 2px offset */
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle dot-grid motif for maroon panels */
+.bg-dot-grid-maroon {
+  background-image: radial-gradient(rgba(201, 162, 74, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Subtle film grain overlay across the page (CSS only, pointer-events: none) */
+.page-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Gold diamond bullet motif */
+.diamond-bullet {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background-color: var(--color-gold);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* Hero name gold light sweep (runs once after letters land) */
+@keyframes gold-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-gold-sweep {
+  animation: gold-sweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.95s 1 both;
+}
+
+/* Slow breathing glow pulse for current-position timeline node */
+@keyframes node-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0.12;
+  }
+}
+
+.animate-node-breathe {
+  animation: node-breathe 3s ease-in-out infinite;
+}
+
+/* Chief Guest marquee with edge gradient fade */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 48s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .animate-gold-sweep,
+  .animate-node-breathe {
+    animation: none;
+  }
+}

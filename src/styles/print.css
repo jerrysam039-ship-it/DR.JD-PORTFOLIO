@@ -1,0 +1,61 @@
+@media print {
+  @page {
+    margin: 14mm 15mm;
+    size: A4 portrait;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1f1a1b !important;
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Hide interactive/non-print chrome */
+  .no-print,
+  nav,
+  canvas,
+  .custom-cursor,
+  .intro-loader,
+  .section-dots,
+  .scroll-progress-bar,
+  .back-to-top,
+  .marquee-wrapper {
+    display: none !important;
+  }
+
+  section {
+    background: #ffffff !important;
+    color: #1f1a1b !important;
+    padding-top: 16pt !important;
+    padding-bottom: 16pt !important;
+    border-bottom: 0.75pt solid #d8c8a0 !important;
+    break-inside: avoid-page;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: #5e1a2a !important;
+    break-after: avoid;
+  }
+
+  p,
+  li,
+  tr {
+    break-inside: avoid;
+  }
+
+  a {
+    color: #1f1a1b !important;
+    text-decoration: underline;
+  }
+}
