@@ -79,6 +79,7 @@ export function ContactSection({ onCopyEmail }: ContactSectionProps) {
               ref={emailRef}
               type="button"
               onClick={handleCopy}
+              aria-label={`Copy email address ${profile.contact.email}`}
               className="group relative mt-3 inline-flex min-h-[44px] max-w-full flex-wrap items-center gap-3 text-left font-display text-2xl font-semibold text-[#3A0F19] sm:text-4xl md:text-[2.5rem]"
             >
               <Mail className="h-7 w-7 shrink-0 text-[#5E1A2A]" aria-hidden="true" />
@@ -86,7 +87,7 @@ export function ContactSection({ onCopyEmail }: ContactSectionProps) {
                 {reducedMotion ? (
                   profile.contact.email
                 ) : (
-                  <span aria-label={profile.contact.email}>
+                  <span>
                     {emailChars.map((ch, idx) => (
                       <motion.span
                         key={`${ch}-${idx}`}

@@ -10,6 +10,7 @@ const sections = [
   { id: 'publications', label: 'Publications' },
   { id: 'presentations', label: 'Presentations' },
   { id: 'leadership', label: 'Leadership' },
+  { id: 'ventures', label: 'Ventures' },
   { id: 'awards', label: 'Awards & Memberships' },
   { id: 'contact', label: 'Contact' },
 ];

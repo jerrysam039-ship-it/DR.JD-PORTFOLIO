@@ -21,4 +21,15 @@ function copy404Plugin() {
 export default defineConfig({
   base: '/DR.JD-PORTFOLIO/',
   plugins: [react(), tailwindcss(), copy404Plugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          motion: ['framer-motion'],
+          gsap: ['gsap'],
+        },
+      },
+    },
+  },
 });

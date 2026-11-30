@@ -16,6 +16,7 @@ import { PresentationsSection } from './components/sections/PresentationsSection
 import { PublicationsSection } from './components/sections/PublicationsSection';
 import { SpecializationsSection } from './components/sections/SpecializationsSection';
 import { SummaryStatsSection } from './components/sections/SummaryStatsSection';
+import { VenturesSection } from './components/sections/VenturesSection';
 import { GoldToast } from './components/ui/GoldToast';
 import { SectionDivider } from './components/ui/SectionDivider';
 
@@ -68,6 +69,8 @@ export function App() {
         <PresentationsSection />
         <SectionDivider />
         <LeadershipServiceSection />
+        <SectionDivider />
+        <VenturesSection />
         <SectionDivider />
         <AwardsMembershipsSection />
         <SectionDivider />

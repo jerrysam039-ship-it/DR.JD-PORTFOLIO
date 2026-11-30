@@ -123,14 +123,14 @@ export function HeroSection() {
           </motion.p>
 
           {/* Name letters rise from clip-path mask, 45ms per letter + gold light sweep */}
-          <h1 className="relative mt-4 font-display text-[clamp(2.75rem,7vw,6rem)] font-bold leading-[1.05] tracking-[-0.01em] text-[#FBF7F0]">
+          <h1
+            aria-label={profile.name}
+            className="relative mt-4 font-display text-[clamp(2.75rem,7vw,6rem)] font-bold leading-[1.05] tracking-[-0.01em] text-[#FBF7F0]"
+          >
             {reducedMotion ? (
               profile.name
             ) : (
-              <span
-                aria-label={profile.name}
-                className="relative inline-flex flex-wrap gap-x-[0.26em] overflow-hidden"
-              >
+              <span className="relative inline-flex flex-wrap gap-x-[0.26em] overflow-hidden">
                 {nameWords.map((word, wIdx) => {
                   const wordStart = charOffset;
                   charOffset += word.length + 1;

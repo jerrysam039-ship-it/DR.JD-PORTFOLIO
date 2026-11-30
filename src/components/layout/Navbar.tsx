@@ -7,8 +7,8 @@ const navLinks = [
   { label: 'Career', href: '#career' },
   { label: 'IC-CREATE 2026', href: '#featured-research' },
   { label: 'Publications', href: '#publications' },
-  { label: 'Presentations', href: '#presentations' },
   { label: 'Leadership', href: '#leadership' },
+  { label: 'Ventures', href: '#ventures' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -20,7 +20,8 @@ export function Navbar() {
       <div className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-3.5 sm:px-8">
         <a
           href="#hero"
-          className="flex items-center gap-3 text-[#FBF7F0] transition-opacity hover:opacity-90"
+          aria-label="Dr. J. Josephine Daisy — Home"
+          className="flex min-h-[44px] items-center gap-3 text-[#FBF7F0] transition-opacity hover:opacity-90"
         >
           <BrandMark size={36} />
           <span className="hidden font-display text-lg font-semibold tracking-wide sm:inline">

@@ -32,6 +32,7 @@ export default function HeroDotCanvas() {
     let dots: Dot[] = [];
     const ripples: Ripple[] = [];
     const mouse = { x: -9999, y: -9999 };
+    let isLooping = false;
 
     const buildGrid = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -45,7 +46,6 @@ export default function HeroDotCanvas() {
       const isMobile = width < 768;
       dots = [];
       if (isMobile) {
-        // Strictly <= 40 particles under 768px
         const cols = 6;
         const rows = 6;
         const stepX = width / cols;
@@ -73,9 +73,10 @@ export default function HeroDotCanvas() {
           }
         }
       }
+      drawFrame();
     };
 
-    const draw = () => {
+    const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
       const influenceRadius = 150;
 
@@ -104,11 +105,10 @@ export default function HeroDotCanvas() {
         ctx.fill();
       }
 
-      // Faint gold ripples on click
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         rp.radius += 3.2;
-        rp.alpha *= 0.95;
+        rp.alpha *= 0.94;
 
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
@@ -121,13 +121,26 @@ export default function HeroDotCanvas() {
         }
       }
 
-      animId = requestAnimationFrame(draw);
+      if (ripples.length > 0 || mouse.x > -1000) {
+        animId = requestAnimationFrame(drawFrame);
+      } else {
+        isLooping = false;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!isLooping) {
+        isLooping = true;
+        animId = requestAnimationFrame(drawFrame);
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (window.innerWidth < 768) return;
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
+      ensureLoop();
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -144,16 +157,17 @@ export default function HeroDotCanvas() {
           radius: 6,
           alpha: 0.35,
         });
+        ensureLoop();
       }
     };
 
     const onPointerLeave = () => {
       mouse.x = -9999;
       mouse.y = -9999;
+      drawFrame();
     };
 
     buildGrid();
-    animId = requestAnimationFrame(draw);
 
     window.addEventListener('resize', buildGrid);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
