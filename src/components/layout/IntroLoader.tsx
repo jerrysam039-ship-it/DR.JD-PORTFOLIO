@@ -37,27 +37,33 @@ export default function IntroLoader() {
   useEffect(() => {
     if (!visible) return;
     if (reducedMotion) {
-      const t = window.setTimeout(finish, 180);
-      return () => window.clearTimeout(t);
+      // Under prefers-reduced-motion: 0.3s fade only
+      const ctx = gsap.context(() => {
+        gsap.to(rootRef.current, {
+          opacity: 0,
+          duration: 0.3,
+          ease: 'none',
+          onComplete: finish,
+        });
+      }, rootRef);
+      return () => ctx.revert();
     }
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    const speedScale = isMobile ? 4.5 / 2.5 : 1; // Shortened to ~2.5s on mobile
+    const speedScale = isMobile ? 4.5 / 2.5 : 1; // Shortened to 2.5s under 768px
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        onComplete: finish,
-      });
+      const tl = gsap.timeline({ onComplete: finish });
       tl.timeScale(speedScale);
       tlRef.current = tl;
 
-      // 0.0s: Black-maroon frame + grain fades in
-      tl.fromTo(grainRef.current, { opacity: 0 }, { opacity: 0.06, duration: 0.5 }, 0);
+      // 0.0s: maroon screen + animated film grain
+      tl.fromTo(grainRef.current, { opacity: 0 }, { opacity: 0.06, duration: 0.45 }, 0);
 
-      // 0.3s: Thin gold horizontal line expands from center + light streak
+      // 0.3s: gold line expands from center + light streak
       tl.fromTo(
         lineRef.current,
-        { scaleX: 0, opacity: 0.9 },
+        { scaleX: 0, opacity: 0.95 },
         { scaleX: 1, duration: 0.65, ease: 'power3.out' },
         0.3
       );
@@ -68,15 +74,15 @@ export default function IntroLoader() {
         0.35
       );
 
-      // 0.8s: JD monogram emerges blur-to-focus, scaling 1.15 -> 1
+      // 0.8s: JD monogram emerges from blur 24px -> 0, scaling 1.15 -> 1
       tl.fromTo(
         monoWrapRef.current,
         { opacity: 0, scale: 1.15, filter: 'blur(24px)' },
-        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.85, ease: 'power2.out' },
+        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.8, ease: 'power2.out' },
         0.8
       );
 
-      // 1.6s: Gold stroke traces itself + fill fades in with warm glow
+      // 1.6s: gold stroke traces itself + fills with warm glow
       tl.fromTo(
         rectStrokeRef.current,
         { strokeDashoffset: 240 },
@@ -96,13 +102,13 @@ export default function IntroLoader() {
         2.0
       );
 
-      // 2.4s: Diagonal camera light leak sweeps across
+      // 2.4s: diagonal light leak sweeps across (screen blend, opacity 0 -> 0.35 -> 0)
       tl.fromTo(
         leakRef.current,
         { opacity: 0, x: '-35%', y: '-25%' },
         {
           keyframes: [
-            { opacity: 0.35, duration: 0.35 },
+            { opacity: 0.35, duration: 0.3 },
             { opacity: 0, x: '35%', y: '25%', duration: 0.45 },
           ],
           ease: 'power1.inOut',
@@ -110,21 +116,21 @@ export default function IntroLoader() {
         2.4
       );
 
-      // 2.8s: Letterbox bars slide in (cinematic 2.39:1), holding 0.6s
+      // 2.8s: letterbox bars slide in top and bottom, hold 0.6s
       tl.fromTo(
         barTopRef.current,
         { y: '-100%' },
-        { y: '0%', duration: 0.35, ease: 'power3.out' },
+        { y: '0%', duration: 0.3, ease: 'power3.out' },
         2.8
       );
       tl.fromTo(
         barBottomRef.current,
         { y: '100%' },
-        { y: '0%', duration: 0.35, ease: 'power3.out' },
+        { y: '0%', duration: 0.3, ease: 'power3.out' },
         2.8
       );
 
-      // 3.4s: Letterbox bars slide out; curtain splits left and right
+      // 3.4s: letterbox bars slide out + curtain splits left and right with spring-like curve
       tl.to(barTopRef.current, { y: '-100%', duration: 0.3, ease: 'power2.in' }, 3.4);
       tl.to(barBottomRef.current, { y: '100%', duration: 0.3, ease: 'power2.in' }, 3.4);
       tl.to(
@@ -134,12 +140,12 @@ export default function IntroLoader() {
       );
       tl.to(
         leftCurtainRef.current,
-        { x: '-100%', duration: 0.85, ease: 'power3.inOut' },
+        { x: '-105%', duration: 0.9, ease: 'power4.inOut' },
         3.55
       );
       tl.to(
         rightCurtainRef.current,
-        { x: '100%', duration: 0.85, ease: 'power3.inOut' },
+        { x: '105%', duration: 0.9, ease: 'power4.inOut' },
         3.55
       );
     }, rootRef);
@@ -154,10 +160,9 @@ export default function IntroLoader() {
       ref={rootRef}
       role="presentation"
       onClick={finish}
-      title="Click or tap anywhere to skip title sequence"
+      title="Click or tap anywhere to skip opening sequence"
       className="intro-loader no-print fixed inset-0 z-[90] flex cursor-pointer items-center justify-center overflow-hidden"
     >
-      {/* Left & Right split curtains */}
       <div
         ref={leftCurtainRef}
         className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-b from-[#1A050A] via-[#2A0912] to-[#3A0F19]"
@@ -167,14 +172,12 @@ export default function IntroLoader() {
         className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-b from-[#1A050A] via-[#2A0912] to-[#3A0F19]"
       />
 
-      {/* Flickering film grain */}
       <div
         ref={grainRef}
         aria-hidden="true"
         className="page-grain-overlay animate-grain-flicker pointer-events-none absolute inset-0 z-[2]"
       />
 
-      {/* Diagonal camera light leak */}
       <div
         ref={leakRef}
         aria-hidden="true"
@@ -182,15 +185,20 @@ export default function IntroLoader() {
         style={{
           mixBlendMode: 'screen',
           background:
-            'radial-gradient(ellipse at 50% 50%, rgba(230, 198, 122, 0.75) 0%, rgba(201, 162, 74, 0.25) 35%, transparent 70%)',
+            'radial-gradient(ellipse at 50% 50%, rgba(230, 198, 122, 0.78) 0%, rgba(201, 162, 74, 0.25) 35%, transparent 70%)',
         }}
       />
 
-      {/* Center gold line + light streak + JD monogram */}
       <div className="relative z-10 flex flex-col items-center gap-6 px-6 text-center">
         <div ref={monoWrapRef} className="opacity-0">
-          <svg width="104" height="104" viewBox="0 0 64 64" aria-hidden="true">
-            <rect width="64" height="64" rx="14" fill="#5E1A2A" fillOpacity="0.85" />
+          <svg
+            width="104"
+            height="104"
+            viewBox="0 0 64 64"
+            aria-hidden="true"
+            style={{ filter: 'drop-shadow(0 0 12px rgba(201, 162, 74, 0.28))' }}
+          >
+            <rect width="64" height="64" rx="14" fill="#5E1A2A" fillOpacity="0.9" />
             <rect
               ref={rectStrokeRef}
               x="2"
@@ -254,7 +262,6 @@ export default function IntroLoader() {
         </p>
       </div>
 
-      {/* Cinematic 2.39:1 letterbox bars */}
       <div
         ref={barTopRef}
         aria-hidden="true"

@@ -36,6 +36,6 @@ The site is configured with `base: '/'` in `vite.config.ts` for deployment at th
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 3. Pushing to `main` automatically triggers `.github/workflows/deploy.yml` to build and deploy `dist/` to GitHub Pages.
 
-## Remaining TODOs
+## Academic Profiles
 
-- Add actual profile URLs for **LinkedIn**, **Google Scholar**, and **ORCID** in `src/data/profile.ts` (currently rendered as disabled `"Coming soon"` buttons).
+- Google Scholar, LinkedIn, and ORCID links are configured in `src/data/profile.ts` and `index.html` (`sameAs`).

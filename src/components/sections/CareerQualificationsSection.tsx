@@ -4,7 +4,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { careerTimeline, qualifications } from '../../data/experience';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { RevealBlock } from '../ui/RevealBlock';
 import { SectionHeader } from '../ui/SectionHeader';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -47,9 +46,9 @@ export function CareerQualificationsSection() {
         />
 
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
-          {/* Career Timeline */}
+          {/* #6 Career Timeline "The Journey": spine scrubbed scaleY, nodes overshoot, text slides alternating left/right */}
           <div className="lg:col-span-6">
-            <h3 className="font-display text-2xl font-semibold text-[#5E1A2A]">
+            <h3 className="font-display text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-[1.3] text-[#3A0F19]">
               Career Timeline
             </h3>
             <div className="relative mt-6 pl-8">
@@ -67,12 +66,11 @@ export function CareerQualificationsSection() {
               <ol className="space-y-8">
                 {careerTimeline.map((item, idx) => (
                   <li key={`${item.period}-${item.role}`} className="relative">
-                    {/* Node with spring overshoot + breathing glow on current position */}
                     <motion.span
                       aria-hidden="true"
                       initial={reducedMotion ? false : { scale: 0 }}
                       whileInView={{ scale: 1 }}
-                      viewport={{ once: true, amount: 0.2 }}
+                      viewport={{ once: true, amount: 0.12 }}
                       transition={{
                         type: 'spring',
                         stiffness: 260,
@@ -88,73 +86,96 @@ export function CareerQualificationsSection() {
                       )}
                     </motion.span>
 
-                    <RevealBlock delayMs={idx * 80}>
-                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A5812]">
+                    <motion.div
+                      initial={
+                        reducedMotion
+                          ? false
+                          : { opacity: 0, x: idx % 2 === 0 ? -24 : 24 }
+                      }
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.12 }}
+                      transition={{
+                        duration: 0.5,
+                        delay: reducedMotion ? 0 : idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5E1A2A]">
                         {item.period}
                       </p>
-                      <h4 className="mt-1 font-display text-xl font-semibold text-[#5E1A2A]">
+                      <h4 className="mt-1 font-display text-xl font-semibold text-[#3A0F19]">
                         {item.role}
                       </h4>
                       <p className="mt-0.5 text-sm leading-relaxed text-[#52484A]">
                         {item.institution}
                       </p>
-                    </RevealBlock>
+                    </motion.div>
                   </li>
                 ))}
               </ol>
             </div>
           </div>
 
-          {/* Academic Qualifications Table */}
+          {/* #7 Qualifications "Foundations": rows stack bottom-up + degree letter-spacing tightens */}
           <div className="lg:col-span-6">
-            <h3 className="font-display text-2xl font-semibold text-[#5E1A2A]">
+            <h3 className="font-display text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-[1.3] text-[#3A0F19]">
               Academic Qualifications
             </h3>
-            <RevealBlock delayMs={100}>
-              <div className="mt-6 overflow-hidden rounded-xl border border-[#C9A24A]/40 bg-white/80 shadow-sm">
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-[#C9A24A]/35 bg-[#5E1A2A] text-xs uppercase tracking-[0.14em] text-[#E6C67A]">
-                        <th scope="col" className="px-4 py-3.5 font-semibold">
-                          Degree
-                        </th>
-                        <th scope="col" className="px-4 py-3.5 font-semibold">
-                          University / College
-                        </th>
-                        <th scope="col" className="px-4 py-3.5 text-right font-semibold">
-                          Year
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#C9A24A]/20">
-                      {qualifications.map((q, idx) => (
-                        <motion.tr
-                          key={`${q.degree}-${q.year}`}
-                          initial={reducedMotion ? false : { opacity: 0, x: 24 }}
-                          whileInView={{ opacity: 1, x: 0 }}
-                          viewport={{ once: true, amount: 0.12 }}
-                          transition={{
-                            duration: 0.45,
-                            delay: reducedMotion ? 0 : idx * 0.08,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
-                          className="hover:bg-[#F3ECE0]/50"
-                        >
-                          <td className="px-4 py-3.5 font-semibold text-[#5E1A2A]">
+            <div className="mt-6 overflow-hidden rounded-xl border border-[#C9A24A]/40 bg-white/85 shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#C9A24A]/35 bg-[#5E1A2A] text-xs uppercase tracking-[0.16em] text-[#C9A24A]">
+                      <th scope="col" className="px-4 py-3.5 font-semibold">
+                        Degree
+                      </th>
+                      <th scope="col" className="px-4 py-3.5 font-semibold">
+                        University / College
+                      </th>
+                      <th scope="col" className="px-4 py-3.5 text-right font-semibold">
+                        Year
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#C9A24A]/20">
+                    {qualifications.map((q, idx) => (
+                      <motion.tr
+                        key={`${q.degree}-${q.year}`}
+                        initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.12 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 220,
+                          damping: 22,
+                          delay: reducedMotion ? 0 : idx * 0.08,
+                        }}
+                        className="hover:bg-[#F3ECE0]/50"
+                      >
+                        <td className="px-4 py-3.5 font-semibold text-[#5E1A2A]">
+                          <motion.span
+                            initial={reducedMotion ? false : { letterSpacing: '0.12em' }}
+                            whileInView={{ letterSpacing: '0em' }}
+                            viewport={{ once: true, amount: 0.12 }}
+                            transition={{
+                              duration: 0.6,
+                              delay: reducedMotion ? 0 : idx * 0.08,
+                            }}
+                            className="inline-block"
+                          >
                             {q.degree}, {q.field}
-                          </td>
-                          <td className="px-4 py-3.5 text-[#1F1A1B]">{q.institution}</td>
-                          <td className="px-4 py-3.5 text-right font-medium text-[#7A5812]">
-                            {q.year}
-                          </td>
-                        </motion.tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                          </motion.span>
+                        </td>
+                        <td className="px-4 py-3.5 text-[#1F1A1B]">{q.institution}</td>
+                        <td className="px-4 py-3.5 text-right font-medium text-[#5E1A2A]">
+                          {q.year}
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            </RevealBlock>
+            </div>
           </div>
         </div>
       </div>

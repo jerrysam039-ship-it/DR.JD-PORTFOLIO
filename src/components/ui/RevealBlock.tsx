@@ -5,16 +5,30 @@ interface RevealBlockProps {
   children: ReactNode;
   delayMs?: number;
   className?: string;
+  blur?: boolean;
 }
 
 /**
  * Reveals content once on viewport entry (threshold 0.12)
  * with a 3-second safety net so mobile elements never stay stuck at opacity 0.
+ * Blur filter is skipped on mobile (<768px) to protect mobile Lighthouse performance.
  */
-export function RevealBlock({ children, delayMs = 0, className = '' }: RevealBlockProps) {
+export function RevealBlock({
+  children,
+  delayMs = 0,
+  className = '',
+  blur = false,
+}: RevealBlockProps) {
   const reducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(reducedMotion);
+  const [allowBlur, setAllowBlur] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setAllowBlur(blur && window.innerWidth >= 768);
+    }
+  }, [blur]);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -58,9 +72,11 @@ export function RevealBlock({ children, delayMs = 0, className = '' }: RevealBlo
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 24px, 0)',
-        filter: visible ? 'blur(0px)' : 'blur(8px)',
-        transition: `opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, filter 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
+        transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 20px, 0)',
+        ...(allowBlur ? { filter: visible ? 'blur(0px)' : 'blur(8px)' } : {}),
+        transition: allowBlur
+          ? `opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, filter 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`
+          : `opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
       }}
     >
       {children}

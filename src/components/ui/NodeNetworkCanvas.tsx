@@ -1,40 +1,29 @@
-import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { featuredICCreate } from '../../data/research';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
-const nodes = [
-  { id: 'tech', label: 'Technological readiness', x: 85, y: 55 },
-  { id: 'human', label: 'Human capability', x: 85, y: 145 },
-  { id: 'org', label: 'Organisational readiness', x: 85, y: 235 },
-  { id: 'agility', label: 'Entrepreneurial agility', x: 250, y: 145 },
-  { id: 'innovation', label: 'Product / Process / Business-model innovation', x: 425, y: 145 },
-];
+interface NodeNetworkCanvasProps {
+  activeStep?: number;
+}
 
-const edges = [
-  { id: 'e1', x1: 85, y1: 55, x2: 250, y2: 145 },
-  { id: 'e2', x1: 85, y1: 145, x2: 250, y2: 145 },
-  { id: 'e3', x1: 85, y1: 235, x2: 250, y2: 145 },
-  { id: 'e4', x1: 250, y1: 145, x2: 425, y2: 145 },
-];
-
-export default function NodeNetworkCanvas() {
+export default function NodeNetworkCanvas({ activeStep = 3 }: NodeNetworkCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotion();
-  const [visible, setVisible] = useState(reducedMotion);
-  const wrapRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(reducedMotion);
 
   useEffect(() => {
     if (reducedMotion) {
-      setVisible(true);
+      setInView(true);
       return;
     }
-    const el = wrapRef.current;
+    const el = canvasRef.current;
     if (!el) return;
 
-    const safety = window.setTimeout(() => setVisible(true), 3000);
+    const safety = window.setTimeout(() => setInView(true), 3000);
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setVisible(true);
+          setInView(true);
           window.clearTimeout(safety);
           observer.disconnect();
         }
@@ -48,101 +37,135 @@ export default function NodeNetworkCanvas() {
     };
   }, [reducedMotion]);
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animId = 0;
+    let pulseT = 0;
+
+    // Step mapping: which nodes are lit at each step (0..3)
+    const litTarget =
+      activeStep <= 0 ? 3 : activeStep === 1 ? 4 : 5;
+
+    const renderFrame = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      if (width === 0 || height === 0) return;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const nodes = featuredICCreate.networkNodes.map((n, idx) => ({
+        ...n,
+        lit: reducedMotion || (inView && idx < litTarget),
+        px: n.x * width,
+        py: n.y * height,
+      }));
+
+      const [tech, human, org, agility, innovation] = nodes;
+      const edges = [
+        [tech, agility],
+        [human, agility],
+        [org, agility],
+        [agility, innovation],
+      ];
+
+      // Draw edges + traveling gold light pulses
+      edges.forEach(([from, to], idx) => {
+        const edgeActive = from.lit && to.lit;
+        ctx.beginPath();
+        ctx.moveTo(from.px, from.py);
+        ctx.lineTo(to.px, to.py);
+        ctx.strokeStyle = edgeActive
+          ? 'rgba(201, 162, 74, 0.78)'
+          : 'rgba(201, 162, 74, 0.2)';
+        ctx.lineWidth = edgeActive ? 1.85 : 1.1;
+        ctx.stroke();
+
+        // Traveling gold light pulse along active edges
+        if (!reducedMotion && inView && edgeActive) {
+          const t = (pulseT + idx * 0.22) % 1;
+          const px = from.px + (to.px - from.px) * t;
+          const py = from.py + (to.py - from.py) * t;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#E6C67A';
+          ctx.fill();
+        }
+      });
+
+      // Draw nodes and crisp Inter labels
+      ctx.font = '500 12px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+
+      nodes.forEach((node) => {
+        if (node.lit && !reducedMotion) {
+          ctx.beginPath();
+          ctx.arc(node.px, node.py, 15, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(201, 162, 74, 0.16)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(node.px, node.py, 9, 0, Math.PI * 2);
+        ctx.fillStyle = node.lit ? '#5E1A2A' : '#3A0F19';
+        ctx.fill();
+        ctx.lineWidth = node.lit ? 2.2 : 1.4;
+        ctx.strokeStyle = node.lit ? '#E6C67A' : 'rgba(201, 162, 74, 0.35)';
+        ctx.stroke();
+
+        // Wrap labels cleanly
+        const words = node.label.split(' ');
+        const lines: string[] = [];
+        let current = '';
+        for (const w of words) {
+          if ((current + ' ' + w).trim().length > 21) {
+            lines.push(current.trim());
+            current = w;
+          } else {
+            current = (current + ' ' + w).trim();
+          }
+        }
+        if (current) lines.push(current);
+
+        ctx.fillStyle = node.lit ? '#FBF7F0' : 'rgba(232, 220, 203, 0.55)';
+        lines.forEach((line, i) => {
+          ctx.fillText(line, node.px, node.py + 24 + i * 15);
+        });
+      });
+
+      if (!reducedMotion && inView) {
+        pulseT = (pulseT + 0.008) % 1;
+        animId = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    renderFrame();
+    window.addEventListener('resize', renderFrame);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', renderFrame);
+    };
+  }, [activeStep, inView, reducedMotion]);
+
   return (
-    <div
-      ref={wrapRef}
-      className="rounded-xl border border-[#C9A24A]/35 bg-[#3A0F19]/85 p-4 sm:p-6"
-    >
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#E6C67A]">
+    <div className="rounded-xl border border-[#C9A24A]/35 bg-[#3A0F19]/85 p-4 sm:p-6">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A24A]">
         Conversion Pathway Model
       </p>
-
-      <svg
-        viewBox="0 0 520 290"
-        className="h-auto w-full"
-        role="img"
+      <canvas
+        ref={canvasRef}
         aria-label="Diagram showing Technological readiness, Human capability, and Organisational readiness leading to Entrepreneurial agility, and in turn Product, Process, and Business-model innovation."
-      >
-        {/* Edges draw in with stroke-dashoffset + light pulse */}
-        {edges.map((edge, idx) => (
-          <g key={edge.id}>
-            <motion.line
-              x1={edge.x1}
-              y1={edge.y1}
-              x2={edge.x2}
-              y2={edge.y2}
-              stroke="#C9A24A"
-              strokeOpacity="0.65"
-              strokeWidth="1.75"
-              initial={reducedMotion ? false : { pathLength: 0, opacity: 0 }}
-              animate={visible ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-              transition={{ duration: 0.7, delay: 0.35 + idx * 0.14, ease: 'easeInOut' }}
-            />
-            {!reducedMotion && visible && (
-              <motion.circle
-                r="3.2"
-                fill="#FBF7F0"
-                initial={{ cx: edge.x1, cy: edge.y1, opacity: 0 }}
-                animate={{
-                  cx: [edge.x1, edge.x2],
-                  cy: [edge.y1, edge.y2],
-                  opacity: [0, 0.95, 0],
-                }}
-                transition={{
-                  duration: 2.2,
-                  delay: 0.9 + idx * 0.25,
-                  repeat: Infinity,
-                  repeatDelay: 1.2,
-                  ease: 'easeInOut',
-                }}
-              />
-            )}
-          </g>
-        ))}
-
-        {/* Nodes pop in one at a time */}
-        {nodes.map((node, idx) => (
-          <motion.g
-            key={node.id}
-            initial={reducedMotion ? false : { scale: 0, opacity: 0 }}
-            animate={visible ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-            transition={{
-              type: 'spring',
-              stiffness: 260,
-              damping: 16,
-              delay: idx * 0.12,
-            }}
-            style={{ transformOrigin: `${node.x}px ${node.y}px` }}
-          >
-            <circle
-              cx={node.x}
-              cy={node.y}
-              r="9"
-              fill="#3A0F19"
-              stroke="#C9A24A"
-              strokeWidth="2"
-            />
-            <text
-              x={node.x}
-              y={node.y + 24}
-              textAnchor="middle"
-              fill="#FBF7F0"
-              fontSize="11"
-              fontFamily="Inter, system-ui, sans-serif"
-              fontWeight="500"
-            >
-              {node.id === 'innovation' ? (
-                <>
-                  <tspan x={node.x} dy="0">Product / Process /</tspan>
-                  <tspan x={node.x} dy="14">Business-model innovation</tspan>
-                </>
-              ) : (
-                node.label
-              )}
-            </text>
-          </motion.g>
-        ))}
-      </svg>
+        className="h-64 w-full sm:h-72"
+      />
     </div>
   );
 }

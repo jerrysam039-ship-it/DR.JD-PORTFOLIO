@@ -10,9 +10,9 @@ export interface SummarySegment {
 }
 
 export interface SocialLinkItem {
+  key: 'scholar' | 'linkedin' | 'orcid';
   label: string;
-  url: string | null;
-  status: 'coming_soon' | 'active';
+  url: string;
 }
 
 export const profile = {
@@ -78,10 +78,25 @@ export const profile = {
     // Stored for record completeness; intentionally not rendered publicly in the UI.
     phone: '+91 94434 13872',
     institution: 'Principal, Loyola College of Arts and Science, Mettala, Namakkal District, Tamil Nadu, India',
+    scholar: 'https://scholar.google.com/citations?user=f-5lcbcAAAAJ&hl=en',
+    linkedin: 'https://in.linkedin.com/in/josephine-daisy-72b990230',
+    orcid: 'https://orcid.org/0009-0006-8704-981X',
     socialLinks: [
-      { label: 'LinkedIn', url: null, status: 'coming_soon' },
-      { label: 'Google Scholar', url: null, status: 'coming_soon' },
-      { label: 'ORCID', url: null, status: 'coming_soon' },
+      {
+        key: 'scholar',
+        label: 'Google Scholar',
+        url: 'https://scholar.google.com/citations?user=f-5lcbcAAAAJ&hl=en',
+      },
+      {
+        key: 'linkedin',
+        label: 'LinkedIn',
+        url: 'https://in.linkedin.com/in/josephine-daisy-72b990230',
+      },
+      {
+        key: 'orcid',
+        label: 'ORCID',
+        url: 'https://orcid.org/0009-0006-8704-981X',
+      },
     ] satisfies SocialLinkItem[],
   },
 };

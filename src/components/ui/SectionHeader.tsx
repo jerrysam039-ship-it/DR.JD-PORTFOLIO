@@ -54,22 +54,24 @@ export function SectionHeader({
   const words = title.split(' ');
 
   return (
-    <div ref={containerRef} className="mb-10 md:mb-14">
+    <div ref={containerRef} className="mb-10 overflow-hidden md:mb-14">
+      {/* Eyebrow tracks in from letter-spacing 0.6em -> 0.3em (clamped safely on mobile) */}
       <motion.p
-        initial={reducedMotion ? false : { opacity: 0, letterSpacing: '0.4em' }}
+        initial={reducedMotion ? false : { opacity: 0, letterSpacing: '0.45em' }}
         animate={
           visible
-            ? { opacity: 1, letterSpacing: '0.16em' }
-            : { opacity: 0, letterSpacing: '0.4em' }
+            ? { opacity: 1, letterSpacing: '0.24em' }
+            : { opacity: 0, letterSpacing: '0.45em' }
         }
         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-        className={`text-xs font-semibold uppercase tracking-[0.16em] ${
+        className={`text-xs font-semibold uppercase ${
           isDark ? 'text-[#C9A24A]' : 'text-[#5E1A2A]'
         }`}
       >
         {eyebrow}
       </motion.p>
 
+      {/* Heading words rise through clip-path mask, 80ms stagger */}
       <h2
         id={id}
         className={`mt-2 font-display text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-[1.15] tracking-tight ${
@@ -81,21 +83,36 @@ export function SectionHeader({
         ) : (
           <span className="inline-flex flex-wrap gap-x-[0.26em]">
             {words.map((word, idx) => (
-              <span key={`${word}-${idx}`} className="inline-block overflow-hidden pb-1">
-                <motion.span
-                  className="inline-block"
-                  initial={{ y: '105%', opacity: 0 }}
-                  animate={visible ? { y: '0%', opacity: 1 } : { y: '105%', opacity: 0 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 220,
-                    damping: 22,
-                    delay: idx * 0.06,
-                  }}
-                >
-                  {word}
-                </motion.span>
-              </span>
+              <motion.span
+                key={`${word}-${idx}`}
+                className="inline-block pb-1"
+                initial={{
+                  opacity: 0,
+                  y: '60%',
+                  clipPath: 'inset(0% 0% 100% 0%)',
+                }}
+                animate={
+                  visible
+                    ? {
+                        opacity: 1,
+                        y: '0%',
+                        clipPath: 'inset(0% 0% 0% 0%)',
+                      }
+                    : {
+                        opacity: 0,
+                        y: '60%',
+                        clipPath: 'inset(0% 0% 100% 0%)',
+                      }
+                }
+                transition={{
+                  type: 'spring',
+                  stiffness: 210,
+                  damping: 22,
+                  delay: idx * 0.08,
+                }}
+              >
+                {word}
+              </motion.span>
             ))}
           </span>
         )}
@@ -111,12 +128,13 @@ export function SectionHeader({
         </p>
       )}
 
+      {/* Gold rule grows from 0 to full width */}
       <motion.div
         aria-hidden="true"
-        className="mt-5 h-[1.5px] w-24 origin-left bg-[#C9A24A]"
+        className="mt-5 h-[1.5px] w-full origin-left bg-gradient-to-r from-[#C9A24A] via-[#C9A24A]/55 to-transparent"
         initial={reducedMotion ? false : { scaleX: 0 }}
         animate={visible ? { scaleX: 1 } : { scaleX: 0 }}
-        transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
       />
     </div>
   );

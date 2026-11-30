@@ -1,36 +1,36 @@
-import { useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export function ScrollProgressBar() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (reducedMotion) return;
+    const bar = barRef.current;
+    if (!bar || reducedMotion) return;
 
-    let ticking = false;
-    const update = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
-      setProgress(ratio);
-      ticking = false;
-    };
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        bar,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+          },
+        }
+      );
+    });
 
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+    return () => ctx.revert();
   }, [reducedMotion]);
 
   if (reducedMotion) return null;
@@ -41,8 +41,9 @@ export function ScrollProgressBar() {
       className="scroll-progress-bar no-print pointer-events-none fixed left-0 right-0 top-0 z-50 h-[3px] bg-transparent"
     >
       <div
-        className="h-full origin-left bg-gradient-to-r from-[#C9A24A] via-[#E6C67A] to-[#C9A24A]"
-        style={{ transform: `scaleX(${progress})` }}
+        ref={barRef}
+        className="h-full w-full origin-left bg-gradient-to-r from-[#C9A24A] via-[#E6C67A] to-[#C9A24A]"
+        style={{ transform: 'scaleX(0)' }}
       />
     </div>
   );
