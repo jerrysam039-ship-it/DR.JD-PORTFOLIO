@@ -12,8 +12,8 @@
   --color-ink: #1F1A1B;
   --color-ink-muted: #52484A;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer base {
@@ -27,6 +27,25 @@
 
   body {
     overflow-x: clip;
+    font-size: 1rem;
+    line-height: 1.7;
+    font-feature-settings: "kern", "liga";
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -35,7 +54,6 @@
     }
   }
 
-  /* Accessible gold focus ring with 2px offset */
   :focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: 2px;
@@ -46,18 +64,27 @@
   font-family: var(--font-display);
 }
 
-/* Subtle dot-grid motif for maroon panels */
 .bg-dot-grid-maroon {
   background-image: radial-gradient(rgba(201, 162, 74, 0.14) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Subtle film grain overlay across the page (CSS only, pointer-events: none) */
+/* Film grain overlay across the page (CSS only, opacity 0.04, pointer-events: none) */
 .page-grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
-/* Gold diamond bullet motif */
+@keyframes grain-flicker {
+  0%, 100% { opacity: 0.06; transform: translate3d(0, 0, 0); }
+  25% { opacity: 0.045; transform: translate3d(-1%, 1%, 0); }
+  50% { opacity: 0.065; transform: translate3d(1%, -1%, 0); }
+  75% { opacity: 0.05; transform: translate3d(-0.5%, -0.5%, 0); }
+}
+
+.animate-grain-flicker {
+  animation: grain-flicker 0.35s steps(2, end) infinite;
+}
+
 .diamond-bullet {
   display: inline-block;
   width: 0.45rem;
@@ -67,53 +94,39 @@
   flex-shrink: 0;
 }
 
-/* Hero name gold light sweep (runs once after letters land) */
 @keyframes gold-sweep {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.75;
-  }
-  80% {
-    opacity: 0.75;
-  }
-  100% {
-    transform: translateX(220%) skewX(-18deg);
-    opacity: 0;
-  }
+  0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.8; }
+  100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
 }
 
 .animate-gold-sweep {
-  animation: gold-sweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.95s 1 both;
+  animation: gold-sweep 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.9s 1 both;
 }
 
-/* Slow breathing glow pulse for current-position timeline node */
+@keyframes cta-shimmer {
+  0% { transform: translateX(-130%) skewX(-20deg); opacity: 0; }
+  30% { opacity: 0.45; }
+  100% { transform: translateX(250%) skewX(-20deg); opacity: 0; }
+}
+
+.animate-cta-shimmer {
+  animation: cta-shimmer 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.5s 1 both;
+}
+
 @keyframes node-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  50% {
-    transform: scale(1.65);
-    opacity: 0.12;
-  }
+  0%, 100% { transform: scale(1); opacity: 0.48; }
+  50% { transform: scale(1.7); opacity: 0.12; }
 }
 
 .animate-node-breathe {
   animation: node-breathe 3s ease-in-out infinite;
 }
 
-/* Chief Guest marquee with edge gradient fade */
 @keyframes marquee-scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 .animate-marquee {
@@ -134,7 +147,9 @@
     width: auto;
   }
   .animate-gold-sweep,
-  .animate-node-breathe {
+  .animate-cta-shimmer,
+  .animate-node-breathe,
+  .animate-grain-flicker {
     animation: none;
   }
 }

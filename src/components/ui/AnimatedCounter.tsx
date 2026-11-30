@@ -36,7 +36,7 @@ export function AnimatedCounter({
       if (hasAnimated.current) return;
       hasAnimated.current = true;
 
-      const duration = 1100;
+      const duration = 1800;
       const start = performance.now();
 
       const tick = (now: number) => {
@@ -55,7 +55,7 @@ export function AnimatedCounter({
       requestAnimationFrame(tick);
     };
 
-    const safetyTimer = window.setTimeout(triggerCount, 4000);
+    const safetyTimer = window.setTimeout(triggerCount, 3000);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -65,7 +65,7 @@ export function AnimatedCounter({
           triggerCount();
         }
       },
-      { threshold: 0.05, rootMargin: '0px 0px -10% 0px' }
+      { threshold: 0.12 }
     );
 
     observer.observe(el);
@@ -88,7 +88,7 @@ export function AnimatedCounter({
       className="inline-block"
       animate={
         !reducedMotion && settled
-          ? { scale: [1, 1.04, 1] }
+          ? { scale: [1, 1.05, 1] }
           : { scale: 1 }
       }
       transition={{ type: 'spring', stiffness: 300, damping: 15 }}

@@ -8,8 +8,8 @@ interface RevealBlockProps {
 }
 
 /**
- * Reveals content once on viewport entry (threshold 0.05, rootMargin -10%)
- * with a 4-second safety net so mobile elements never stay stuck at opacity 0.
+ * Reveals content once on viewport entry (threshold 0.12)
+ * with a 3-second safety net so mobile elements never stay stuck at opacity 0.
  */
 export function RevealBlock({ children, delayMs = 0, className = '' }: RevealBlockProps) {
   const reducedMotion = useReducedMotion();
@@ -27,7 +27,7 @@ export function RevealBlock({ children, delayMs = 0, className = '' }: RevealBlo
 
     const safetyTimer = window.setTimeout(() => {
       setVisible(true);
-    }, 4000);
+    }, 3000);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -37,7 +37,7 @@ export function RevealBlock({ children, delayMs = 0, className = '' }: RevealBlo
           observer.disconnect();
         }
       },
-      { threshold: 0.05, rootMargin: '0px 0px -10% 0px' }
+      { threshold: 0.12 }
     );
 
     observer.observe(el);

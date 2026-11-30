@@ -14,12 +14,15 @@ export function SummaryStatsSection() {
           theme="light"
         />
 
-        {/* Editorial Summary */}
+        {/* Editorial Summary with Inter 600 maroon highlights + gold underline */}
         <RevealBlock>
-          <p className="max-w-4xl font-display text-2xl font-normal leading-relaxed text-[#1F1A1B] sm:text-[1.75rem] sm:leading-[1.55]">
+          <p className="max-w-[65ch] font-sans text-base font-normal leading-[1.7] text-[#1F1A1B] md:text-[1.0625rem]">
             {profile.summarySegments.map((seg, idx) =>
               seg.highlight ? (
-                <strong key={idx} className="font-semibold text-[#5E1A2A]">
+                <strong
+                  key={idx}
+                  className="font-semibold text-[#5E1A2A] underline decoration-[#C9A24A]/70 decoration-[1.5px] underline-offset-4"
+                >
                   {seg.text}
                 </strong>
               ) : (
@@ -29,14 +32,16 @@ export function SummaryStatsSection() {
           </p>
         </RevealBlock>
 
-        {/* Stats Strip */}
+        {/* Stats Strip: 90ms stagger */}
         <div className="mt-14 grid grid-cols-2 divide-y divide-[#C9A24A]/35 border-y border-[#C9A24A]/40 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
           {profile.stats.map((stat, idx) => (
-            <RevealBlock key={stat.label} delayMs={idx * 80} className="px-4 py-6 text-center">
-              <div className="font-display text-4xl font-bold text-[#5E1A2A] sm:text-[2.65rem]">
+            <RevealBlock key={stat.label} delayMs={idx * 90} className="px-4 py-6 text-center">
+              <div className="font-display text-4xl font-bold text-[#3A0F19] sm:text-[2.65rem]">
                 <AnimatedCounter value={stat.value} suffix={stat.suffix} />
               </div>
-              <p className="mt-2 text-xs font-medium leading-snug text-[#52484A]">{stat.label}</p>
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#52484A]">
+                {stat.label}
+              </p>
             </RevealBlock>
           ))}
         </div>

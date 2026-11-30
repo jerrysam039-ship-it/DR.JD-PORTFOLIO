@@ -1,5 +1,7 @@
+import { motion } from 'framer-motion';
 import { Award, BookOpen, Compass, HeartHandshake, Sparkles } from 'lucide-react';
 import { profile } from '../../data/profile';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MagneticPill } from '../ui/MagneticPill';
 import { RevealBlock } from '../ui/RevealBlock';
 import { SectionHeader } from '../ui/SectionHeader';
@@ -7,6 +9,8 @@ import { SectionHeader } from '../ui/SectionHeader';
 const attributeIcons = [BookOpen, Compass, Award, Sparkles, HeartHandshake];
 
 export function SpecializationsSection() {
+  const reducedMotion = useReducedMotion();
+
   return (
     <section
       id="specializations"
@@ -19,17 +23,28 @@ export function SpecializationsSection() {
           theme="dark"
         />
 
-        {/* Specialization Pills with desktop magnetic pull */}
+        {/* Specialization Pills: pop in with spring overshoot, 70ms stagger */}
         <div className="flex flex-wrap gap-3.5">
           {profile.specializations.map((spec, idx) => (
-            <RevealBlock key={spec} delayMs={idx * 80}>
+            <motion.div
+              key={spec}
+              initial={reducedMotion ? false : { opacity: 0, scale: 0.86 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{
+                type: 'spring',
+                stiffness: 280,
+                damping: 16,
+                delay: reducedMotion ? 0 : idx * 0.07,
+              }}
+            >
               <MagneticPill>
                 <span className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#C9A24A]/60 bg-[#3A0F19]/85 px-5 py-2.5 text-sm font-medium text-[#FBF7F0] shadow-sm transition-colors hover:border-[#E6C67A]">
                   <span className="diamond-bullet" aria-hidden="true" />
                   <span>{spec}</span>
                 </span>
               </MagneticPill>
-            </RevealBlock>
+            </motion.div>
           ))}
         </div>
 

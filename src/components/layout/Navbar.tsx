@@ -1,6 +1,6 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { profile } from '../../data/profile';
+import { BrandMark } from '../ui/BrandMark';
 
 const navLinks = [
   { label: 'Summary', href: '#summary' },
@@ -22,9 +22,7 @@ export function Navbar() {
           href="#hero"
           className="flex items-center gap-3 text-[#FBF7F0] transition-opacity hover:opacity-90"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C9A24A]/60 font-display text-base font-bold tracking-wider text-[#E6C67A]">
-            {profile.monogram}
-          </span>
+          <BrandMark size={36} />
           <span className="hidden font-display text-lg font-semibold tracking-wide sm:inline">
             Dr. J. Josephine Daisy
           </span>

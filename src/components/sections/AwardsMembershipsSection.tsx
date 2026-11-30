@@ -56,25 +56,24 @@ export function AwardsMembershipsSection() {
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
-          {recognitionCards.map((card) => (
-            <TiltCard
-              key={card.title}
-              className="group w-[280px] shrink-0 snap-start rounded-xl border border-[#C9A24A]/40 bg-[#3A0F19]/85 p-6 sm:w-[320px]"
-            >
-              <article>
-                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E6C67A]">
-                  <Award className="h-3.5 w-3.5 text-[#C9A24A]" aria-hidden="true" />
-                  <span>{card.category}</span>
-                </div>
-                <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-[#FBF7F0]">
-                  {card.title}
-                </h3>
-                <p className="mt-2 text-sm text-[#FBF7F0]/80">{card.organization}</p>
-                {card.detail && (
-                  <p className="mt-2 text-xs font-medium text-[#E6C67A]">{card.detail}</p>
-                )}
-              </article>
-            </TiltCard>
+          {recognitionCards.map((card, idx) => (
+            <RevealBlock key={card.title} delayMs={idx * 100} className="shrink-0 snap-start">
+              <TiltCard className="group h-full w-[280px] rounded-xl border border-[#C9A24A]/40 bg-[#3A0F19]/85 p-6 sm:w-[320px]">
+                <article>
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#E6C67A]">
+                    <Award className="h-3.5 w-3.5 text-[#C9A24A]" aria-hidden="true" />
+                    <span>{card.category}</span>
+                  </div>
+                  <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-[#FBF7F0]">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#FBF7F0]/80">{card.organization}</p>
+                  {card.detail && (
+                    <p className="mt-2 text-xs font-medium text-[#E6C67A]">{card.detail}</p>
+                  )}
+                </article>
+              </TiltCard>
+            </RevealBlock>
           ))}
         </div>
 

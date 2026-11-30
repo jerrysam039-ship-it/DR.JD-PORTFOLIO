@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import {
   Award,
   BookOpen,
@@ -18,6 +19,7 @@ import {
   leadershipAndService,
   type LeadershipItem,
 } from '../../data/experience';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { MagneticPill } from '../ui/MagneticPill';
 import { RevealBlock } from '../ui/RevealBlock';
 import { SectionHeader } from '../ui/SectionHeader';
@@ -38,6 +40,8 @@ const iconMap: Record<LeadershipItem['icon'], typeof Award> = {
 };
 
 export function LeadershipServiceSection() {
+  const reducedMotion = useReducedMotion();
+
   return (
     <section id="leadership" className="bg-[#FBF7F0] py-20 text-[#1F1A1B] md:py-24">
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
@@ -54,9 +58,20 @@ export function LeadershipServiceSection() {
             return (
               <RevealBlock key={item.title} delayMs={Math.min(idx * 60, 360)} className="h-full">
                 <div className="flex h-full items-start gap-3.5 rounded-xl border border-[#C9A24A]/35 bg-white/85 p-5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#5E1A2A] text-[#E6C67A]">
+                  <motion.div
+                    initial={reducedMotion ? false : { scale: 0.6, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 260,
+                      damping: 18,
+                      delay: reducedMotion ? 0 : idx * 0.06,
+                    }}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#5E1A2A] text-[#E6C67A]"
+                  >
                     <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
+                  </motion.div>
                   <div>
                     <h3 className="text-sm font-semibold text-[#5E1A2A] sm:text-base">
                       {item.title}

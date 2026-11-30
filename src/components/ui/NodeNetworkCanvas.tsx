@@ -1,153 +1,148 @@
-import { useEffect, useRef } from 'react';
-import { featuredICCreate } from '../../data/research';
+import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
+const nodes = [
+  { id: 'tech', label: 'Technological readiness', x: 85, y: 55 },
+  { id: 'human', label: 'Human capability', x: 85, y: 145 },
+  { id: 'org', label: 'Organisational readiness', x: 85, y: 235 },
+  { id: 'agility', label: 'Entrepreneurial agility', x: 250, y: 145 },
+  { id: 'innovation', label: 'Product / Process / Business-model innovation', x: 425, y: 145 },
+];
+
+const edges = [
+  { id: 'e1', x1: 85, y1: 55, x2: 250, y2: 145 },
+  { id: 'e2', x1: 85, y1: 145, x2: 250, y2: 145 },
+  { id: 'e3', x1: 85, y1: 235, x2: 250, y2: 145 },
+  { id: 'e4', x1: 250, y1: 145, x2: 425, y2: 145 },
+];
+
 export default function NodeNetworkCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotion();
+  const [visible, setVisible] = useState(reducedMotion);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (reducedMotion) {
+      setVisible(true);
+      return;
+    }
+    const el = wrapRef.current;
+    if (!el) return;
 
-    let animId = 0;
-    let progress = reducedMotion ? 1 : 0;
-
-    const draw = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width;
-      const height = rect.height;
-      if (width === 0 || height === 0) return;
-
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-
-      const nodes = featuredICCreate.networkNodes.map((n) => ({
-        ...n,
-        px: n.x * width,
-        py: n.y * height,
-      }));
-
-      const [tech, human, org, agility, innovation] = nodes;
-      const edges = [
-        [tech, agility],
-        [human, agility],
-        [org, agility],
-        [agility, innovation],
-      ];
-
-      // Draw edges progressively
-      const edgePhase = Math.min(progress * 1.4, 1);
-      edges.forEach(([from, to], idx) => {
-        const localProgress = Math.max(0, Math.min(1, edgePhase * 1.3 - idx * 0.12));
-        if (localProgress <= 0) return;
-
-        const curX = from.px + (to.px - from.px) * localProgress;
-        const curY = from.py + (to.py - from.py) * localProgress;
-
-        ctx.beginPath();
-        ctx.moveTo(from.px, from.py);
-        ctx.lineTo(curX, curY);
-        ctx.strokeStyle = 'rgba(201, 162, 74, 0.72)';
-        ctx.lineWidth = 1.75;
-        ctx.stroke();
-
-        // Arrowhead near target when complete
-        if (localProgress > 0.92) {
-          const angle = Math.atan2(to.py - from.py, to.px - from.px);
-          const headLen = 7;
-          const ax = to.px - Math.cos(angle) * 14;
-          const ay = to.py - Math.sin(angle) * 14;
-          ctx.beginPath();
-          ctx.moveTo(ax, ay);
-          ctx.lineTo(
-            ax - headLen * Math.cos(angle - Math.PI / 6),
-            ay - headLen * Math.sin(angle - Math.PI / 6)
-          );
-          ctx.lineTo(
-            ax - headLen * Math.cos(angle + Math.PI / 6),
-            ay - headLen * Math.sin(angle + Math.PI / 6)
-          );
-          ctx.closePath();
-          ctx.fillStyle = '#E6C67A';
-          ctx.fill();
-        }
-      });
-
-      // Draw nodes and labels
-      ctx.font = '500 12px Inter, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-
-      nodes.forEach((node) => {
-        ctx.beginPath();
-        ctx.arc(node.px, node.py, 9, 0, Math.PI * 2);
-        ctx.fillStyle = '#3A0F19';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#C9A24A';
-        ctx.stroke();
-
-        // Wrap long labels cleanly
-        const words = node.label.split(' ');
-        const lines: string[] = [];
-        let current = '';
-        for (const w of words) {
-          if ((current + ' ' + w).trim().length > 22) {
-            lines.push(current.trim());
-            current = w;
-          } else {
-            current = (current + ' ' + w).trim();
-          }
-        }
-        if (current) lines.push(current);
-
-        ctx.fillStyle = '#FBF7F0';
-        lines.forEach((line, i) => {
-          ctx.fillText(line, node.px, node.py + 24 + i * 15);
-        });
-      });
-
-      if (!reducedMotion && progress < 1) {
-        progress = Math.min(1, progress + 0.02);
-        animId = requestAnimationFrame(draw);
-      }
-    };
-
+    const safety = window.setTimeout(() => setVisible(true), 3000);
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          draw();
+          setVisible(true);
+          window.clearTimeout(safety);
           observer.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.12 }
     );
-
-    observer.observe(canvas);
-    window.addEventListener('resize', draw);
-
+    observer.observe(el);
     return () => {
-      cancelAnimationFrame(animId);
+      window.clearTimeout(safety);
       observer.disconnect();
-      window.removeEventListener('resize', draw);
     };
   }, [reducedMotion]);
 
   return (
-    <div className="rounded-xl border border-[#C9A24A]/35 bg-[#3A0F19]/85 p-4 sm:p-6">
+    <div
+      ref={wrapRef}
+      className="rounded-xl border border-[#C9A24A]/35 bg-[#3A0F19]/85 p-4 sm:p-6"
+    >
       <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#E6C67A]">
         Conversion Pathway Model
       </p>
-      <canvas
-        ref={canvasRef}
+
+      <svg
+        viewBox="0 0 520 290"
+        className="h-auto w-full"
+        role="img"
         aria-label="Diagram showing Technological readiness, Human capability, and Organisational readiness leading to Entrepreneurial agility, and in turn Product, Process, and Business-model innovation."
-        className="h-64 w-full sm:h-72"
-      />
+      >
+        {/* Edges draw in with stroke-dashoffset + light pulse */}
+        {edges.map((edge, idx) => (
+          <g key={edge.id}>
+            <motion.line
+              x1={edge.x1}
+              y1={edge.y1}
+              x2={edge.x2}
+              y2={edge.y2}
+              stroke="#C9A24A"
+              strokeOpacity="0.65"
+              strokeWidth="1.75"
+              initial={reducedMotion ? false : { pathLength: 0, opacity: 0 }}
+              animate={visible ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+              transition={{ duration: 0.7, delay: 0.35 + idx * 0.14, ease: 'easeInOut' }}
+            />
+            {!reducedMotion && visible && (
+              <motion.circle
+                r="3.2"
+                fill="#FBF7F0"
+                initial={{ cx: edge.x1, cy: edge.y1, opacity: 0 }}
+                animate={{
+                  cx: [edge.x1, edge.x2],
+                  cy: [edge.y1, edge.y2],
+                  opacity: [0, 0.95, 0],
+                }}
+                transition={{
+                  duration: 2.2,
+                  delay: 0.9 + idx * 0.25,
+                  repeat: Infinity,
+                  repeatDelay: 1.2,
+                  ease: 'easeInOut',
+                }}
+              />
+            )}
+          </g>
+        ))}
+
+        {/* Nodes pop in one at a time */}
+        {nodes.map((node, idx) => (
+          <motion.g
+            key={node.id}
+            initial={reducedMotion ? false : { scale: 0, opacity: 0 }}
+            animate={visible ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+            transition={{
+              type: 'spring',
+              stiffness: 260,
+              damping: 16,
+              delay: idx * 0.12,
+            }}
+            style={{ transformOrigin: `${node.x}px ${node.y}px` }}
+          >
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r="9"
+              fill="#3A0F19"
+              stroke="#C9A24A"
+              strokeWidth="2"
+            />
+            <text
+              x={node.x}
+              y={node.y + 24}
+              textAnchor="middle"
+              fill="#FBF7F0"
+              fontSize="11"
+              fontFamily="Inter, system-ui, sans-serif"
+              fontWeight="500"
+            >
+              {node.id === 'innovation' ? (
+                <>
+                  <tspan x={node.x} dy="0">Product / Process /</tspan>
+                  <tspan x={node.x} dy="14">Business-model innovation</tspan>
+                </>
+              ) : (
+                node.label
+              )}
+            </text>
+          </motion.g>
+        ))}
+      </svg>
     </div>
   );
 }

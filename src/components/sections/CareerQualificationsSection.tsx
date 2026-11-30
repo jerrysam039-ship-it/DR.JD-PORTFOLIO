@@ -128,8 +128,19 @@ export function CareerQualificationsSection() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#C9A24A]/20">
-                      {qualifications.map((q) => (
-                        <tr key={`${q.degree}-${q.year}`} className="hover:bg-[#F3ECE0]/50">
+                      {qualifications.map((q, idx) => (
+                        <motion.tr
+                          key={`${q.degree}-${q.year}`}
+                          initial={reducedMotion ? false : { opacity: 0, x: 24 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true, amount: 0.12 }}
+                          transition={{
+                            duration: 0.45,
+                            delay: reducedMotion ? 0 : idx * 0.08,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="hover:bg-[#F3ECE0]/50"
+                        >
                           <td className="px-4 py-3.5 font-semibold text-[#5E1A2A]">
                             {q.degree}, {q.field}
                           </td>
@@ -137,7 +148,7 @@ export function CareerQualificationsSection() {
                           <td className="px-4 py-3.5 text-right font-medium text-[#7A5812]">
                             {q.year}
                           </td>
-                        </tr>
+                        </motion.tr>
                       ))}
                     </tbody>
                   </table>

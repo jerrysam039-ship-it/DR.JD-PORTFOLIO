@@ -30,7 +30,7 @@ export function SectionHeader({
     const el = containerRef.current;
     if (!el) return;
 
-    const safetyTimer = window.setTimeout(() => setVisible(true), 4000);
+    const safetyTimer = window.setTimeout(() => setVisible(true), 3000);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -40,7 +40,7 @@ export function SectionHeader({
           observer.disconnect();
         }
       },
-      { threshold: 0.05, rootMargin: '0px 0px -10% 0px' }
+      { threshold: 0.12 }
     );
 
     observer.observe(el);
@@ -55,18 +55,25 @@ export function SectionHeader({
 
   return (
     <div ref={containerRef} className="mb-10 md:mb-14">
-      <p
-        className={`text-xs font-semibold uppercase tracking-[0.22em] ${
-          isDark ? 'text-[#E6C67A]' : 'text-[#7A5812]'
+      <motion.p
+        initial={reducedMotion ? false : { opacity: 0, letterSpacing: '0.4em' }}
+        animate={
+          visible
+            ? { opacity: 1, letterSpacing: '0.16em' }
+            : { opacity: 0, letterSpacing: '0.4em' }
+        }
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+        className={`text-xs font-semibold uppercase tracking-[0.16em] ${
+          isDark ? 'text-[#C9A24A]' : 'text-[#5E1A2A]'
         }`}
       >
         {eyebrow}
-      </p>
+      </motion.p>
 
       <h2
         id={id}
-        className={`mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl md:text-[2.75rem] md:leading-[1.12] ${
-          isDark ? 'text-[#FBF7F0]' : 'text-[#5E1A2A]'
+        className={`mt-2 font-display text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-[1.15] tracking-tight ${
+          isDark ? 'text-[#FBF7F0]' : 'text-[#3A0F19]'
         }`}
       >
         {reducedMotion ? (
@@ -83,7 +90,7 @@ export function SectionHeader({
                     type: 'spring',
                     stiffness: 220,
                     damping: 22,
-                    delay: idx * 0.045,
+                    delay: idx * 0.06,
                   }}
                 >
                   {word}
@@ -96,8 +103,8 @@ export function SectionHeader({
 
       {subtitle && (
         <p
-          className={`mt-3 max-w-2xl text-base leading-relaxed ${
-            isDark ? 'text-[#FBF7F0]/80' : 'text-[#52484A]'
+          className={`mt-3 max-w-[65ch] text-base leading-[1.7] md:text-[1.0625rem] ${
+            isDark ? 'text-[#E8DCCB]' : 'text-[#1F1A1B]'
           }`}
         >
           {subtitle}

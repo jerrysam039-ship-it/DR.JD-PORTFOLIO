@@ -1,10 +1,13 @@
+import { motion } from 'framer-motion';
 import { Calendar, Mic } from 'lucide-react';
 import { chiefGuestAndResourcePerson, conferences } from '../../data/presentations';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { RevealBlock } from '../ui/RevealBlock';
 import { SectionHeader } from '../ui/SectionHeader';
 import { TiltCard } from '../ui/TiltCard';
 
 export function PresentationsSection() {
+  const reducedMotion = useReducedMotion();
   const marqueeItems = [...chiefGuestAndResourcePerson, ...chiefGuestAndResourcePerson];
 
   return (
@@ -31,7 +34,20 @@ export function PresentationsSection() {
                   aria-hidden="true"
                   className="diamond-bullet absolute -left-[29px] top-2"
                 />
-                <RevealBlock delayMs={Math.min(idx * 50, 320)}>
+                <motion.div
+                  initial={
+                    reducedMotion
+                      ? false
+                      : { opacity: 0, x: idx % 2 === 0 ? -20 : 20 }
+                  }
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: reducedMotion ? 0 : Math.min(idx * 0.1, 0.5),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
                     <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.16em] text-[#E6C67A]">
                       {conf.date}
@@ -43,7 +59,7 @@ export function PresentationsSection() {
                       <p className="text-xs text-[#FBF7F0]/75 sm:text-sm">{conf.venue}</p>
                     </div>
                   </div>
-                </RevealBlock>
+                </motion.div>
               </li>
             ))}
           </ol>
@@ -90,7 +106,7 @@ export function PresentationsSection() {
                   <article className="flex h-full flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A24A]/50 bg-[#3A0F19] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6C67A]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A24A]/50 bg-[#3A0F19] px-3 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#E6C67A]">
                           <Mic className="h-3 w-3" aria-hidden="true" />
                           <span>{ev.role}</span>
                         </span>

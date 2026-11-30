@@ -53,7 +53,7 @@ export function SectionDots() {
             title={sec.label}
             className="group flex items-center justify-end gap-2 p-1"
           >
-            <span className="pointer-events-none rounded bg-[#3A0F19]/90 px-2 py-0.5 text-[11px] font-medium text-[#FBF7F0] opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="pointer-events-none rounded bg-[#3A0F19]/90 px-2 py-0.5 text-xs font-medium text-[#FBF7F0] opacity-0 transition-opacity group-hover:opacity-100">
               {sec.label}
             </span>
             <span

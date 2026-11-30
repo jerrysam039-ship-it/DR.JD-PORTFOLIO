@@ -1,157 +1,272 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 const SESSION_KEY = 'daisy_portfolio_intro_seen';
 
-export function IntroLoader() {
+export default function IntroLoader() {
   const reducedMotion = useReducedMotion();
-  const [show, setShow] = useState<boolean>(() => {
+  const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return !sessionStorage.getItem(SESSION_KEY);
   });
 
-  const dismiss = useCallback(() => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const grainRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const streakRef = useRef<HTMLDivElement>(null);
+  const monoWrapRef = useRef<HTMLDivElement>(null);
+  const rectStrokeRef = useRef<SVGRectElement>(null);
+  const textStrokeRef = useRef<SVGTextElement>(null);
+  const textFillRef = useRef<SVGTextElement>(null);
+  const leakRef = useRef<HTMLDivElement>(null);
+  const barTopRef = useRef<HTMLDivElement>(null);
+  const barBottomRef = useRef<HTMLDivElement>(null);
+  const leftCurtainRef = useRef<HTMLDivElement>(null);
+  const rightCurtainRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+
+  const finish = useCallback(() => {
     if (typeof window !== 'undefined') {
       sessionStorage.setItem(SESSION_KEY, '1');
     }
-    setShow(false);
+    tlRef.current?.kill();
+    setVisible(false);
   }, []);
 
   useEffect(() => {
-    if (!show) return;
+    if (!visible) return;
+    if (reducedMotion) {
+      const t = window.setTimeout(finish, 180);
+      return () => window.clearTimeout(t);
+    }
 
-    // Under prefers-reduced-motion: 0.3s fade only
-    const duration = reducedMotion ? 300 : 2550;
-    const timer = window.setTimeout(dismiss, duration);
-    return () => window.clearTimeout(timer);
-  }, [show, reducedMotion, dismiss]);
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const speedScale = isMobile ? 4.5 / 2.5 : 1; // Shortened to ~2.5s on mobile
 
-  if (reducedMotion) {
-    return (
-      <AnimatePresence>
-        {show && (
-          <motion.div
-            aria-hidden="true"
-            onClick={dismiss}
-            className="intro-loader no-print fixed inset-0 z-[90] bg-[#3A0F19]"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
-          />
-        )}
-      </AnimatePresence>
-    );
-  }
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        onComplete: finish,
+      });
+      tl.timeScale(speedScale);
+      tlRef.current = tl;
+
+      // 0.0s: Black-maroon frame + grain fades in
+      tl.fromTo(grainRef.current, { opacity: 0 }, { opacity: 0.06, duration: 0.5 }, 0);
+
+      // 0.3s: Thin gold horizontal line expands from center + light streak
+      tl.fromTo(
+        lineRef.current,
+        { scaleX: 0, opacity: 0.9 },
+        { scaleX: 1, duration: 0.65, ease: 'power3.out' },
+        0.3
+      );
+      tl.fromTo(
+        streakRef.current,
+        { x: '-120%', opacity: 0 },
+        { x: '220%', opacity: 1, duration: 0.7, ease: 'power2.inOut' },
+        0.35
+      );
+
+      // 0.8s: JD monogram emerges blur-to-focus, scaling 1.15 -> 1
+      tl.fromTo(
+        monoWrapRef.current,
+        { opacity: 0, scale: 1.15, filter: 'blur(24px)' },
+        { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.85, ease: 'power2.out' },
+        0.8
+      );
+
+      // 1.6s: Gold stroke traces itself + fill fades in with warm glow
+      tl.fromTo(
+        rectStrokeRef.current,
+        { strokeDashoffset: 240 },
+        { strokeDashoffset: 0, duration: 0.65, ease: 'power2.inOut' },
+        1.6
+      );
+      tl.fromTo(
+        textStrokeRef.current,
+        { strokeDashoffset: 180 },
+        { strokeDashoffset: 0, duration: 0.65, ease: 'power2.inOut' },
+        1.65
+      );
+      tl.fromTo(
+        textFillRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: 'power2.out' },
+        2.0
+      );
+
+      // 2.4s: Diagonal camera light leak sweeps across
+      tl.fromTo(
+        leakRef.current,
+        { opacity: 0, x: '-35%', y: '-25%' },
+        {
+          keyframes: [
+            { opacity: 0.35, duration: 0.35 },
+            { opacity: 0, x: '35%', y: '25%', duration: 0.45 },
+          ],
+          ease: 'power1.inOut',
+        },
+        2.4
+      );
+
+      // 2.8s: Letterbox bars slide in (cinematic 2.39:1), holding 0.6s
+      tl.fromTo(
+        barTopRef.current,
+        { y: '-100%' },
+        { y: '0%', duration: 0.35, ease: 'power3.out' },
+        2.8
+      );
+      tl.fromTo(
+        barBottomRef.current,
+        { y: '100%' },
+        { y: '0%', duration: 0.35, ease: 'power3.out' },
+        2.8
+      );
+
+      // 3.4s: Letterbox bars slide out; curtain splits left and right
+      tl.to(barTopRef.current, { y: '-100%', duration: 0.3, ease: 'power2.in' }, 3.4);
+      tl.to(barBottomRef.current, { y: '100%', duration: 0.3, ease: 'power2.in' }, 3.4);
+      tl.to(
+        [monoWrapRef.current, lineRef.current],
+        { opacity: 0, duration: 0.25, ease: 'power1.out' },
+        3.4
+      );
+      tl.to(
+        leftCurtainRef.current,
+        { x: '-100%', duration: 0.85, ease: 'power3.inOut' },
+        3.55
+      );
+      tl.to(
+        rightCurtainRef.current,
+        { x: '100%', duration: 0.85, ease: 'power3.inOut' },
+        3.55
+      );
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [visible, reducedMotion, finish]);
+
+  if (!visible) return null;
 
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          role="presentation"
-          onClick={dismiss}
-          title="Click or tap to skip intro"
-          className="intro-loader no-print fixed inset-0 z-[90] flex cursor-pointer flex-col items-center justify-center overflow-hidden"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, delay: 0.45 } }}
-        >
-          {/* Top & Bottom spring-split curtains */}
-          <motion.div
-            className="absolute inset-x-0 top-0 h-1/2 bg-[#3A0F19]"
-            initial={{ y: 0 }}
-            exit={{
-              y: '-100%',
-              transition: { type: 'spring', stiffness: 120, damping: 20, mass: 1 },
-            }}
-          />
-          <motion.div
-            className="absolute inset-x-0 bottom-0 h-1/2 bg-[#3A0F19]"
-            initial={{ y: 0 }}
-            exit={{
-              y: '100%',
-              transition: { type: 'spring', stiffness: 120, damping: 20, mass: 1 },
-            }}
-          />
+    <div
+      ref={rootRef}
+      role="presentation"
+      onClick={finish}
+      title="Click or tap anywhere to skip title sequence"
+      className="intro-loader no-print fixed inset-0 z-[90] flex cursor-pointer items-center justify-center overflow-hidden"
+    >
+      {/* Left & Right split curtains */}
+      <div
+        ref={leftCurtainRef}
+        className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-b from-[#1A050A] via-[#2A0912] to-[#3A0F19]"
+      />
+      <div
+        ref={rightCurtainRef}
+        className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-b from-[#1A050A] via-[#2A0912] to-[#3A0F19]"
+      />
 
-          {/* 0.0-0.6s: Fine gold grain texture fades in */}
-          <motion.div
-            aria-hidden="true"
-            className="page-grain-overlay pointer-events-none absolute inset-0 z-[1]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.25 } }}
-            transition={{ duration: 0.6 }}
-          />
+      {/* Flickering film grain */}
+      <div
+        ref={grainRef}
+        aria-hidden="true"
+        className="page-grain-overlay animate-grain-flicker pointer-events-none absolute inset-0 z-[2]"
+      />
 
-          {/* 0.4-1.8s: SVG JD monogram draw + fill + expanding center-out gold rule */}
-          <motion.div
-            className="relative z-10 flex flex-col items-center gap-4 px-6 text-center"
-            exit={{
-              y: -18,
-              opacity: 0,
-              filter: 'blur(6px)',
-              transition: { duration: 0.35, ease: 'easeIn' },
-            }}
-          >
-            <svg width="108" height="108" viewBox="0 0 108 108" fill="none">
-              <motion.circle
-                cx="54"
-                cy="54"
-                r="48"
-                stroke="#C9A24A"
-                strokeWidth="1.25"
-                initial={{ pathLength: 0, opacity: 0.3 }}
-                animate={{ pathLength: 1, opacity: 1 }}
-                transition={{ delay: 0.4, duration: 0.85, ease: 'easeInOut' }}
-              />
-              <motion.text
-                x="54"
-                y="64"
-                textAnchor="middle"
-                fill="#E6C67A"
-                stroke="#E6C67A"
-                strokeWidth="1"
-                fontFamily="Cormorant Garamond, Georgia, serif"
-                fontSize="38"
-                fontWeight="600"
-                letterSpacing="3"
-                initial={{ strokeDasharray: 180, strokeDashoffset: 180, fillOpacity: 0 }}
-                animate={{ strokeDashoffset: 0, fillOpacity: 1 }}
-                transition={{
-                  strokeDashoffset: { delay: 0.45, duration: 0.85, ease: 'easeOut' },
-                  fillOpacity: { delay: 1.05, duration: 0.35, ease: 'easeOut' },
-                }}
-              >
-                JD
-              </motion.text>
-            </svg>
+      {/* Diagonal camera light leak */}
+      <div
+        ref={leakRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[3] opacity-0"
+        style={{
+          mixBlendMode: 'screen',
+          background:
+            'radial-gradient(ellipse at 50% 50%, rgba(230, 198, 122, 0.75) 0%, rgba(201, 162, 74, 0.25) 35%, transparent 70%)',
+        }}
+      />
 
-            {/* 1.4-1.8s: Expanding center-out gold rule */}
-            <div className="relative h-[1.5px] w-44 overflow-hidden bg-transparent">
-              <motion.div
-                className="h-full w-full origin-center bg-[#C9A24A]"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 1.4, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              />
-              <motion.div
-                className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-[#FBF7F0] to-transparent"
-                initial={{ x: -64, opacity: 0 }}
-                animate={{ x: 200, opacity: [0, 0.85, 0] }}
-                transition={{ delay: 1.45, duration: 0.45, ease: 'easeInOut' }}
-              />
-            </div>
-
-            <motion.p
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8, duration: 0.45 }}
-              className="text-[11px] uppercase tracking-[0.28em] text-[#E6C67A]"
+      {/* Center gold line + light streak + JD monogram */}
+      <div className="relative z-10 flex flex-col items-center gap-6 px-6 text-center">
+        <div ref={monoWrapRef} className="opacity-0">
+          <svg width="104" height="104" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#5E1A2A" fillOpacity="0.85" />
+            <rect
+              ref={rectStrokeRef}
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="12"
+              fill="none"
+              stroke="#C9A24A"
+              strokeWidth="1.5"
+              strokeDasharray="240"
+              strokeDashoffset="240"
+            />
+            <text
+              ref={textStrokeRef}
+              x="32"
+              y="42"
+              textAnchor="middle"
+              fill="none"
+              stroke="#E6C67A"
+              strokeWidth="0.9"
+              strokeDasharray="180"
+              strokeDashoffset="180"
+              fontFamily="'Lora', Georgia, 'Times New Roman', serif"
+              fontSize="28"
+              fontWeight="700"
+              letterSpacing="1.5"
             >
-              Dr. J. Josephine Daisy
-            </motion.p>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+              JD
+            </text>
+            <text
+              ref={textFillRef}
+              x="32"
+              y="42"
+              textAnchor="middle"
+              fill="#C9A24A"
+              opacity="0"
+              fontFamily="'Lora', Georgia, 'Times New Roman', serif"
+              fontSize="28"
+              fontWeight="700"
+              letterSpacing="1.5"
+            >
+              JD
+            </text>
+          </svg>
+        </div>
+
+        <div
+          ref={lineRef}
+          className="relative h-[1.5px] w-52 origin-center overflow-hidden bg-[#C9A24A]/85 sm:w-72"
+          style={{ transform: 'scaleX(0)' }}
+        >
+          <div
+            ref={streakRef}
+            className="absolute inset-y-0 w-20 bg-gradient-to-r from-transparent via-[#FBF7F0] to-transparent"
+          />
+        </div>
+
+        <p className="text-xs uppercase tracking-[0.28em] text-[#E6C67A]/75">
+          Tap anywhere to skip
+        </p>
+      </div>
+
+      {/* Cinematic 2.39:1 letterbox bars */}
+      <div
+        ref={barTopRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[10vh] bg-black"
+        style={{ transform: 'translateY(-100%)' }}
+      />
+      <div
+        ref={barBottomRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[10vh] bg-black"
+        style={{ transform: 'translateY(100%)' }}
+      />
+    </div>
   );
 }

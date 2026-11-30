@@ -169,17 +169,22 @@ export function PublicationsSection() {
         ) : (
           <ol className="space-y-3">
             <AnimatePresence mode="popLayout">
-              {filtered.map((pub) => (
+              {filtered.map((pub, idx) => (
                 <motion.li
                   key={pub.number}
                   layout={!reducedMotion}
-                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
                   transition={
                     reducedMotion
                       ? { duration: 0.15 }
-                      : { type: 'spring', stiffness: 320, damping: 28 }
+                      : {
+                          type: 'spring',
+                          stiffness: 320,
+                          damping: 28,
+                          delay: idx < 12 ? idx * 0.04 : 0,
+                        }
                   }
                   className="flex flex-col justify-between gap-3 rounded-lg border border-[#C9A24A]/30 bg-white/85 p-4 transition-colors hover:border-[#C9A24A] sm:flex-row sm:items-start sm:p-5"
                 >
@@ -198,10 +203,10 @@ export function PublicationsSection() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2 pl-10 sm:pl-0">
-                    <span className="rounded-full border border-[#C9A24A]/45 bg-[#FBF7F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#7A5812]">
+                    <span className="rounded-full border border-[#C9A24A]/45 bg-[#FBF7F0] px-2.5 py-0.5 text-xs font-semibold text-[#5E1A2A]">
                       {pub.type}
                     </span>
-                    <span className="rounded-full bg-[#5E1A2A] px-2.5 py-0.5 text-[11px] font-semibold text-[#FBF7F0]">
+                    <span className="rounded-full bg-[#5E1A2A] px-2.5 py-0.5 text-xs font-semibold text-[#FBF7F0]">
                       {pub.year}
                     </span>
                   </div>
@@ -221,7 +226,7 @@ export function PublicationsSection() {
             {booksAndChapters.map((item, idx) => (
               <RevealBlock key={item.title} delayMs={idx * 80}>
                 <div className="h-full rounded-xl border border-[#C9A24A]/35 bg-white/85 p-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A5812]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5E1A2A]">
                     {item.category}
                   </p>
                   <h4 className="mt-1.5 font-display text-xl font-semibold text-[#5E1A2A]">

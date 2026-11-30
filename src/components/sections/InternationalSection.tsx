@@ -59,12 +59,12 @@ export function InternationalSection() {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {internationalEngagements.map((item, idx) => (
-            <RevealBlock key={`${item.country}-${item.title}`} delayMs={idx * 80} className="h-full">
+            <RevealBlock key={`${item.country}-${item.title}`} delayMs={idx * 120} className="h-full">
               <TiltCard className="group h-full rounded-xl border border-[#C9A24A]/35 bg-[#5E1A2A]/75 p-6 transition-colors duration-300 hover:border-[#C9A24A]/70 sm:p-7">
                 <article className="flex h-full flex-col justify-between">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#C9A24A]/50 bg-[#3A0F19] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#E6C67A]">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[#C9A24A]/50 bg-[#3A0F19] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#E6C67A] transition-transform duration-300 group-hover:translate-x-1">
                         <Globe2 className="h-3.5 w-3.5 text-[#C9A24A]" aria-hidden="true" />
                         <span>
                           {item.country} · {item.region}
